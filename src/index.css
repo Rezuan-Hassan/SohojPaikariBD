@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --apple-canvas: #F5F5F7;
+    --apple-charcoal: #1D1D1F;
+    --apple-secondary: #6E6E73;
+    --apple-emerald: #059669;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Noto Sans Bengali", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #F5F5F7;
+    background-image:
+      radial-gradient(ellipse 85% 45% at 50% -10%, rgba(16, 185, 129, 0.06), transparent 70%),
+      radial-gradient(ellipse 60% 35% at 85% 0%, rgba(255, 251, 235, 0.7), transparent 65%);
+    background-attachment: fixed;
+    color: #1D1D1F;
+  }
+}
+
+.font-mono-num {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes appleEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-apple-enter {
+  animation: appleEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes appleShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-apple-shimmer {
+  background: linear-gradient(90deg, rgba(5, 150, 105, 0.06) 25%, rgba(16, 185, 129, 0.16) 50%, rgba(5, 150, 105, 0.06) 75%);
+  background-size: 200% 100%;
+  animation: appleShimmer 1.6s infinite linear;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.14);
+  border-radius: 9999px;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-chalan,
+  #printable-chalan * {
+    visibility: visible;
+  }
+  #printable-chalan {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
