@@ -47,7 +47,7 @@ export function RetailerView() {
     );
   }, [state.products, searchQuery]);
 
-  const isPoolUnlocked = state.communityPoolFilled >= 15;
+  const isPoolUnlocked = state.poolJoined || state.communityPoolFilled >= 15;
 
   const cartStats = useMemo(() => {
     let subtotal = 0;
@@ -122,10 +122,14 @@ export function RetailerView() {
         </div>
 
         {isPoolUnlocked ? (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#059669]/10 px-3.5 py-2 text-xs font-semibold text-[#059669]">
+          <button
+            type="button"
+            disabled
+            className="inline-flex shrink-0 cursor-default items-center gap-1.5 rounded-full bg-[#059669]/10 px-3.5 py-2 text-xs font-semibold text-[#059669]"
+          >
             <CheckCircle2 className="h-3.5 w-3.5" />
-            <span>Pool Unlocked</span>
-          </span>
+            <span>Joined · Tier-3 Unlocked</span>
+          </button>
         ) : (
           <button
             type="button"
@@ -339,7 +343,11 @@ export function RetailerView() {
                 state.retailerCart.map((item) => {
                   const p = state.products.find((prod) => prod.id === item.productId);
                   if (!p) return null;
-                  const { unitPrice } = getProductTierInfo(p, item.quantity);
+                  const tierCalc = getProductTierInfo(p, item.quantity);
+                  const unitPrice =
+                    isPoolUnlocked && p.id === 'prod-miniket-rice'
+                      ? p.tiers[2].unitPrice
+                      : tierCalc.unitPrice;
                   return (
                     <div
                       key={item.productId}

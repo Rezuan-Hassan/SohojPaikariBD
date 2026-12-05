@@ -104,6 +104,7 @@ export interface SohojPaikariState {
   activeRetailerId: string;
   language: 'en' | 'bn';
   communityPoolFilled: number;
+  poolJoined: boolean;
   products: Product[];
   retailers: Retailer[];
   orders: Order[];

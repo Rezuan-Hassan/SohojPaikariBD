@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ToastItem } from '../components/Toast';
 import { UI_TEXT, type AppLanguage } from '../config/i18n';
-import { INITIAL_STATE } from '../data/seedData';
+import { getInitialDemoState } from '../data/seedData';
 import type {
   BakiPaymentRecord,
   CartItem,
@@ -18,24 +18,41 @@ import { formatBDT, getCreditTierFromScore, getProductTierInfo } from '../utils/
 const STORAGE_KEY = 'sohoj_paikari_bd_v2';
 
 function loadInitialState(): SohojPaikariState {
+  const defaults = getInitialDemoState();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as SohojPaikariState;
-      if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.retailers)) {
+      const parsed = JSON.parse(raw) as Partial<SohojPaikariState>;
+      const isValidSchema =
+        parsed &&
+        typeof parsed === 'object' &&
+        Array.isArray(parsed.products) &&
+        parsed.products.length > 0 &&
+        Array.isArray(parsed.retailers) &&
+        parsed.retailers.length > 0 &&
+        Array.isArray(parsed.orders) &&
+        Array.isArray(parsed.bakiPayments) &&
+        Array.isArray(parsed.wholesalerCart) &&
+        Array.isArray(parsed.retailerCart);
+
+      if (isValidSchema) {
+        const poolFilled =
+          typeof parsed.communityPoolFilled === 'number' ? parsed.communityPoolFilled : 12;
         return {
-          ...INITIAL_STATE,
+          ...defaults,
           ...parsed,
+          activeRole: parsed.activeRole === 'retailer' ? 'retailer' : 'wholesaler',
           language: parsed.language === 'bn' ? 'bn' : 'en',
-          communityPoolFilled:
-            typeof parsed.communityPoolFilled === 'number' ? parsed.communityPoolFilled : 12,
+          communityPoolFilled: poolFilled,
+          poolJoined:
+            typeof parsed.poolJoined === 'boolean' ? parsed.poolJoined : poolFilled >= 15,
         };
       }
     }
   } catch {
-    // Fallback to seed data
+    // Fallback to fresh deep copy
   }
-  return INITIAL_STATE;
+  return defaults;
 }
 
 interface SohojPaikariContextValue {
@@ -133,7 +150,12 @@ export function SohojPaikariProvider({ children }: { children: React.ReactNode }
     setState((prev) => ({ ...prev, language: prev.language === 'bn' ? 'en' : 'bn' }));
 
   const joinCommunityPool = () => {
+    let didJoin = false;
     setState((prev) => {
+      if (prev.poolJoined || prev.communityPoolFilled >= 15) {
+        return prev;
+      }
+      didJoin = true;
       const existing = prev.retailerCart.find((c) => c.productId === 'prod-miniket-rice');
       const nextCart = existing
         ? prev.retailerCart.map((c) =>
@@ -143,10 +165,13 @@ export function SohojPaikariProvider({ children }: { children: React.ReactNode }
       return {
         ...prev,
         communityPoolFilled: 15,
+        poolJoined: true,
         retailerCart: nextCart,
       };
     });
-    showToast('Pool unlocked! Saved ৳750 at Tier-3 rate');
+    if (didJoin) {
+      showToast('Pool unlocked! Saved ৳750 at Tier-3 rate');
+    }
   };
 
   const upsertCart = (cart: CartItem[], productId: string, quantity: number): CartItem[] => {
@@ -170,13 +195,25 @@ export function SohojPaikariProvider({ children }: { children: React.ReactNode }
   const clearWholesalerCart = () => setState((prev) => ({ ...prev, wholesalerCart: [] }));
 
   const updateRetailerCart = (productId: string, quantity: number) => {
-    setState((prev) => ({
-      ...prev,
-      retailerCart: upsertCart(prev.retailerCart, productId, quantity),
-    }));
+    setState((prev) => {
+      const nextCart = upsertCart(prev.retailerCart, productId, quantity);
+      const removedPoolRice = productId === 'prod-miniket-rice' && quantity <= 0;
+      return {
+        ...prev,
+        retailerCart: nextCart,
+        communityPoolFilled: removedPoolRice ? 12 : prev.communityPoolFilled,
+        poolJoined: removedPoolRice ? false : prev.poolJoined,
+      };
+    });
   };
 
-  const clearRetailerCart = () => setState((prev) => ({ ...prev, retailerCart: [] }));
+  const clearRetailerCart = () =>
+    setState((prev) => ({
+      ...prev,
+      retailerCart: [],
+      communityPoolFilled: 12,
+      poolJoined: false,
+    }));
 
   const pushItemsToActiveCart = (items: CartItem[]) => {
     setState((prev) => {
@@ -489,11 +526,13 @@ export function SohojPaikariProvider({ children }: { children: React.ReactNode }
   const resetDemo = () => {
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('sohoj_paikari_gemini_key');
+      localStorage.removeItem('sohoj_paikari_bd_gemini_model');
     } catch {
       // Ignore
     }
-    setState(INITIAL_STATE);
-    showToast('Demo data reset', 'info');
+    setState(getInitialDemoState());
+    showToast('Demo reset to initial state', 'info');
   };
 
   return (

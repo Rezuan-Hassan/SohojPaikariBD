@@ -382,6 +382,7 @@ export const INITIAL_STATE: SohojPaikariState = {
   activeRetailerId: 'ret-mayer-doa',
   language: 'en',
   communityPoolFilled: 12,
+  poolJoined: false,
   products: SEED_PRODUCTS,
   retailers: SEED_RETAILERS,
   orders: SEED_ORDERS,
@@ -390,8 +391,9 @@ export const INITIAL_STATE: SohojPaikariState = {
     { productId: 'prod-miniket-rice', quantity: 5 },
     { productId: 'prod-rupchanda-oil', quantity: 4 },
   ],
-  retailerCart: [
-    { productId: 'prod-miniket-rice', quantity: 5 },
-    { productId: 'prod-aci-salt', quantity: 6 },
-  ],
+  retailerCart: [],
 };
+
+export function getInitialDemoState(): SohojPaikariState {
+  return structuredClone(INITIAL_STATE);
+}

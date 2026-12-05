@@ -131,8 +131,8 @@ export function OverviewTab({ onOpenAISettings: _onOpenAISettings }: OverviewTab
           </div>
 
           {pendingOrders.length === 0 ? (
-            <div className="rounded-2xl bg-black/[0.02] py-8 text-center text-xs text-[#6E6E73]">
-              No pending orders.
+            <div className="rounded-2xl bg-black/[0.02] py-8 text-center text-xs font-medium text-[#6E6E73]">
+              All caught up · No pending orders
             </div>
           ) : (
             <div className="space-y-3">
