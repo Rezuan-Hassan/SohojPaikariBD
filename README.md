@@ -13,9 +13,9 @@ An executive-grade B2B wholesale supply chain and micro-credit platform connecti
 
 ## Project Links
 
-- **Live Prototype:** `[Live Prototype URL]`
-- **Video Pitch:** `[3-Minute Video Pitch]`
-- **Presentation:** `[Pitch Deck]`
+- **Live Prototype:** https://sohoj-paikari-bd.vercel.app/
+- **Video Pitch:** Uploading for Dec 5 submission
+- **Pitch Deck (PDF):** Uploading for Dec 5 submission
 
 ---
 
@@ -55,6 +55,14 @@ Bangladesh's neighborhood *mudir dokans* (micro-retailers) account for over 90% 
 +-------------------------------------------------------------------+
 ```
 
+### Planned Round 2 Architecture (Dec 11–20)
+
+> *Documentation only — none of the backend or live AI components below exist in this Round 1 repository yet.*
+
+- **Backend & Database:** Supabase (PostgreSQL + Row-Level Security) for live multi-tenant inventory, *baki* ledgers, and real-time order sync.
+- **Live AI Proxy:** Secure Vercel Serverless Function (`/api/gemini`) powered by Gemini 3.5 Flash for real handwritten Bangla *chirkut* OCR, voice order parsing, and credit risk summaries.
+- **Messaging & Auth:** Phone OTP authentication for shopkeepers and automated WhatsApp Business API notifications.
+
 ---
 
 ## Tech Stack
@@ -91,6 +99,7 @@ npm run build
 
 ## Team & License
 
-Built for **AETHERMIND 2026 (FMCG & Retail Track)** by the **Daffodil International University Team**.
+- **Team Name:** Straw Hat (Daffodil International University)
+- **Members:** Rezuan Hassan, M.D Sabbir Ahmed, Md. Khalid Hasan Rahat, Taharat Hasan Manshif
 
-Licensed under the [MIT License](./LICENSE).
+Built for **AETHERMIND 2026 (FMCG & Retail Track)**. Licensed under the [MIT License](./LICENSE).
