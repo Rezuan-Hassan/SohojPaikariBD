@@ -97,6 +97,15 @@ npm run build
 
 ---
 
+### AI & Tooling Disclosures (Rule 7.2 Compliance)
+
+In accordance with **AETHERMIND 2026 Rule 7.2**, we transparently disclose the AI tools and open-source frameworks used during the preparation of this Round 1 submission:
+
+- **AI Assistance:** Google Gemini was used for code logic assistance, UI/UX ideation, and copy/asset generation during prototyping.
+- **Core Frameworks & Tooling:** Built with React, TypeScript, Vite, Tailwind CSS, and Lucide React. All Round 1 AI interactions in this repository are deterministic client-side UI simulations with no live AI SDKs or external API calls.
+
+---
+
 ## Team & License
 
 - **Team Name:** Straw Hat (Daffodil International University)
