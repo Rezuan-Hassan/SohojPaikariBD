@@ -17,7 +17,11 @@ import type { PaymentMode } from '../../types/sohojPaikari';
 import { formatBDT, getProductTierInfo, getRetailMrp } from '../../utils/formatters';
 import { CreditPassportCard } from './CreditPassportCard';
 
-export function RetailerView() {
+interface RetailerViewProps {
+  onOpenMicroLoan: () => void;
+}
+
+export function RetailerView({ onOpenMicroLoan }: RetailerViewProps) {
   const {
     state,
     activeRetailer,
@@ -90,7 +94,7 @@ export function RetailerView() {
 
   const portalContent = (
     <div className="space-y-6">
-      <CreditPassportCard compact={isMobile} />
+      <CreditPassportCard compact={isMobile} onOpenMicroLoan={onOpenMicroLoan} />
 
       {/* Community Bulk Pool ("Ekshathe Kino") */}
       <div className="flex flex-col gap-3 rounded-[22px] bg-white/80 p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05] backdrop-blur-2xl sm:flex-row sm:items-center sm:justify-between">

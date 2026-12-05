@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AIChirkutModal } from './components/AIChirkutModal';
 import { AISettingsModal } from './components/AISettingsModal';
+import { MicroLoanModal } from './components/retailer/MicroLoanModal';
 import { ToastContainer } from './components/Toast';
 import { TopNav } from './components/TopNav';
 import { RetailerView } from './components/retailer/RetailerView';
@@ -11,6 +12,7 @@ function MainShell() {
   const { state, toasts, dismissToast } = useSohojPaikari();
   const [isChirkutOpen, setIsChirkutOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isMicroLoanOpen, setIsMicroLoanOpen] = useState(false);
 
   return (
     <div className="min-h-screen text-[#1D1D1F]">
@@ -24,7 +26,7 @@ function MainShell() {
           {state.activeRole === 'wholesaler' ? (
             <WholesalerView onOpenAISettings={() => setIsSettingsOpen(true)} />
           ) : (
-            <RetailerView />
+            <RetailerView onOpenMicroLoan={() => setIsMicroLoanOpen(true)} />
           )}
         </div>
       </main>
@@ -38,6 +40,11 @@ function MainShell() {
       <AISettingsModal
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
+      />
+
+      <MicroLoanModal
+        isOpen={isMicroLoanOpen}
+        onClose={() => setIsMicroLoanOpen(false)}
       />
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
