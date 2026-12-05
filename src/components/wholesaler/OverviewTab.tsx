@@ -14,7 +14,7 @@ interface OverviewTabProps {
   onOpenAISettings: () => void;
 }
 
-export function OverviewTab({ onOpenAISettings }: OverviewTabProps) {
+export function OverviewTab({ onOpenAISettings: _onOpenAISettings }: OverviewTabProps) {
   const { state, t, approveAndDispatchOrder } = useSohojPaikari();
 
   const [hoveredIdx, setHoveredIdx] = useState<number>(5);
@@ -358,17 +358,8 @@ export function OverviewTab({ onOpenAISettings }: OverviewTabProps) {
         </div>
 
         {aiError && (
-          <div className="mt-3 flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+          <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
             <span>{aiError}</span>
-            {aiError.toLowerCase().includes('api key') && (
-              <button
-                type="button"
-                onClick={onOpenAISettings}
-                className="font-semibold underline"
-              >
-                Set API Key
-              </button>
-            )}
           </div>
         )}
 
@@ -389,7 +380,7 @@ export function OverviewTab({ onOpenAISettings }: OverviewTabProps) {
           </ul>
         ) : (
           <p className="mt-3 text-xs text-[#6B7280]">
-            Run Gemini 3.5 Flash for 3 concise restock and baki liquidity insights.
+            Preview simulated restock and baki liquidity insights (Round 1 UI Mockup).
           </p>
         )}
       </div>

@@ -93,7 +93,11 @@ function createSimulatedChirkutImage(): { base64: string; dataUrl: string } {
   return { base64, dataUrl };
 }
 
-export function AIChirkutModal({ isOpen, onClose, onOpenSettings }: AIChirkutModalProps) {
+export function AIChirkutModal({
+  isOpen,
+  onClose,
+  onOpenSettings: _onOpenSettings,
+}: AIChirkutModalProps) {
   const { state, pushItemsToActiveCart } = useSohojPaikari();
   const [mode, setMode] = useState<InputMode>('text');
   const [textInput, setTextInput] = useState(
@@ -163,7 +167,7 @@ export function AIChirkutModal({ isOpen, onClose, onOpenSettings }: AIChirkutMod
 
     if (!SpeechRec) {
       setError(
-        'Web Speech API is not supported in this browser. Try Chrome/Edge or use Text / Photo mode.'
+        'Voice input is not supported in this browser. Try Chrome/Edge or use Text / Photo mode.'
       );
       return;
     }
@@ -435,7 +439,7 @@ export function AIChirkutModal({ isOpen, onClose, onOpenSettings }: AIChirkutMod
                   />
                   <div className="mt-2.5 flex items-center justify-between">
                     <span className="text-xs font-medium text-slate-600">
-                      Chirkut image ready for Gemini Vision
+                      Chirkut image ready for Smart Order Mockup
                     </span>
                     <button
                       type="button"
@@ -560,20 +564,8 @@ export function AIChirkutModal({ isOpen, onClose, onOpenSettings }: AIChirkutMod
 
           {/* Error Banner */}
           {error && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+            <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
               <span>{error}</span>
-              {error.toLowerCase().includes('api key') && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpenSettings();
-                  }}
-                  className="rounded-lg bg-amber-600 px-3 py-1 font-semibold text-white hover:bg-amber-700"
-                >
-                  Open AI Settings
-                </button>
-              )}
             </div>
           )}
 

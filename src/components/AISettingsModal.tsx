@@ -21,7 +21,7 @@ export function AISettingsModal({ isOpen, onClose }: AISettingsModalProps) {
             </div>
             <div>
               <h2 className="text-sm font-semibold text-[#1D1D1F]">Demo Settings</h2>
-              <p className="text-[11px] text-[#6E6E73]">AETHERMIND 2026 · Round 1 UI</p>
+              <p className="text-[11px] text-[#6E6E73]">Round 1 Static UI Mockup</p>
             </div>
           </div>
           <button

@@ -9,7 +9,7 @@ interface BakiLedgerTabProps {
   onOpenAISettings: () => void;
 }
 
-export function BakiLedgerTab({ onOpenAISettings }: BakiLedgerTabProps) {
+export function BakiLedgerTab({ onOpenAISettings: _onOpenAISettings }: BakiLedgerTabProps) {
   const { state, t, recordBakiPayment, showToast } = useSohojPaikari();
 
   const [payingRetailer, setPayingRetailer] = useState<Retailer | null>(null);
@@ -209,20 +209,8 @@ export function BakiLedgerTab({ onOpenAISettings }: BakiLedgerTabProps) {
                   <span>Generating Bangla reminder...</span>
                 </div>
               ) : reminderError ? (
-                <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
                   <p>{reminderError}</p>
-                  {reminderError.toLowerCase().includes('api key') && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setReminderRetailer(null);
-                        onOpenAISettings();
-                      }}
-                      className="font-semibold underline"
-                    >
-                      Set API Key
-                    </button>
-                  )}
                 </div>
               ) : (
                 <div className="space-y-3">
