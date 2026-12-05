@@ -15,44 +15,21 @@ import type {
 } from '../types/sohojPaikari';
 import { formatBDT, getCreditTierFromScore, getProductTierInfo } from '../utils/formatters';
 
-const STORAGE_KEY = 'sohoj_paikari_bd_v2';
-
-function loadInitialState(): SohojPaikariState {
-  const defaults = getInitialDemoState();
+function purgeLegacyStorage(): void {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<SohojPaikariState>;
-      const isValidSchema =
-        parsed &&
-        typeof parsed === 'object' &&
-        Array.isArray(parsed.products) &&
-        parsed.products.length > 0 &&
-        Array.isArray(parsed.retailers) &&
-        parsed.retailers.length > 0 &&
-        Array.isArray(parsed.orders) &&
-        Array.isArray(parsed.bakiPayments) &&
-        Array.isArray(parsed.wholesalerCart) &&
-        Array.isArray(parsed.retailerCart);
-
-      if (isValidSchema) {
-        const poolFilled =
-          typeof parsed.communityPoolFilled === 'number' ? parsed.communityPoolFilled : 12;
-        return {
-          ...defaults,
-          ...parsed,
-          activeRole: parsed.activeRole === 'retailer' ? 'retailer' : 'wholesaler',
-          language: parsed.language === 'bn' ? 'bn' : 'en',
-          communityPoolFilled: poolFilled,
-          poolJoined:
-            typeof parsed.poolJoined === 'boolean' ? parsed.poolJoined : poolFilled >= 15,
-        };
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith('sohoj_paikari') || k.startsWith('dokansetu'))) {
+        keysToRemove.push(k);
       }
     }
+    for (const k of keysToRemove) {
+      localStorage.removeItem(k);
+    }
   } catch {
-    // Fallback to fresh deep copy
+    // Ignore storage access errors
   }
-  return defaults;
 }
 
 interface SohojPaikariContextValue {
@@ -99,7 +76,7 @@ interface SohojPaikariContextValue {
 const SohojPaikariContext = createContext<SohojPaikariContextValue | null>(null);
 
 export function SohojPaikariProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<SohojPaikariState>(loadInitialState);
+  const [state, setState] = useState<SohojPaikariState>(() => getInitialDemoState());
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const dismissToast = useCallback((id: string) => {
@@ -117,13 +94,10 @@ export function SohojPaikariProvider({ children }: { children: React.ReactNode }
     [dismissToast]
   );
 
+  // Purge any leftover localStorage keys from previous visits so every refresh starts fresh
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore quota errors
-    }
-  }, [state]);
+    purgeLegacyStorage();
+  }, []);
 
   const activeRetailer = useMemo(
     () => state.retailers.find((r) => r.id === state.activeRetailerId) || state.retailers[0],
@@ -524,13 +498,7 @@ export function SohojPaikariProvider({ children }: { children: React.ReactNode }
   };
 
   const resetDemo = () => {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem('sohoj_paikari_gemini_key');
-      localStorage.removeItem('sohoj_paikari_bd_gemini_model');
-    } catch {
-      // Ignore
-    }
+    purgeLegacyStorage();
     setState(getInitialDemoState());
     showToast('Demo reset to initial state', 'info');
   };
